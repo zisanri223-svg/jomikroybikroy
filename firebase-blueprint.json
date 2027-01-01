@@ -1,0 +1,365 @@
+{
+  "entities": {
+    "Property": {
+      "title": "Property",
+      "description": "A direct owner land listing in Kishoreganj Sadar. Intentionally excludes mouza name, dag number, and map coordinates.",
+      "type": "object",
+      "properties": {
+        "titleBn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Listing title in Bengali."
+        },
+        "titleEn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Listing title in English."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["residential", "agricultural", "plot", "commercial"],
+          "description": "Land category."
+        },
+        "area": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Area or neighborhood name in Kishoreganj Sadar."
+        },
+        "addressBn": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "General area and address description in Bengali (no mouza/dag)."
+        },
+        "addressEn": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "General area and address description in English (no mouza/dag)."
+        },
+        "landSizeShotok": {
+          "type": "number",
+          "description": "Numeric land size in decimal/shotok."
+        },
+        "landSizeTextBn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Human-readable land size in Bengali."
+        },
+        "landSizeTextEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Human-readable land size in English."
+        },
+        "priceBdt": {
+          "type": "number",
+          "description": "Total asking price in BDT, or 0 if negotiable."
+        },
+        "isNegotiable": {
+          "type": "boolean",
+          "description": "Whether the price is displayed as negotiable."
+        },
+        "roadAccessBn": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Road access description in Bengali."
+        },
+        "roadAccessEn": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Road access description in English."
+        },
+        "roadWidthFt": {
+          "type": "number",
+          "description": "Road width in feet for structured filtering."
+        },
+        "surroundingsBn": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Surroundings and environment description in Bengali."
+        },
+        "surroundingsEn": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Surroundings and environment description in English."
+        },
+        "descriptionBn": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Full property description in Bengali."
+        },
+        "descriptionEn": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Full property description in English."
+        },
+        "photos": {
+          "type": "array",
+          "description": "Bounded list of up to 12 property photo URLs."
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional external video URL (e.g., YouTube)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "sold"],
+          "description": "Availability status of the land."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the listing is publicly visible."
+        },
+        "popular": {
+          "type": "boolean",
+          "description": "Whether the listing is featured in Popular Properties."
+        },
+        "priority": {
+          "type": "number",
+          "description": "Admin-defined sorting priority (0 to 999)."
+        },
+        "isDemo": {
+          "type": "boolean",
+          "description": "Marks clearly labeled demo sample listings for testing."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created the listing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "titleBn",
+        "titleEn",
+        "category",
+        "area",
+        "addressBn",
+        "addressEn",
+        "landSizeShotok",
+        "landSizeTextBn",
+        "landSizeTextEn",
+        "priceBdt",
+        "isNegotiable",
+        "roadAccessBn",
+        "roadAccessEn",
+        "roadWidthFt",
+        "surroundingsBn",
+        "surroundingsEn",
+        "descriptionBn",
+        "descriptionEn",
+        "photos",
+        "videoUrl",
+        "status",
+        "published",
+        "popular",
+        "priority",
+        "isDemo",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public business contact and branding configuration managed by admin.",
+      "type": "object",
+      "properties": {
+        "brandNameBn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "brandNameEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "taglineBn": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "taglineEn": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "whatsapp": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "officeLocationBn": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "officeLocationEn": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "officeHoursBn": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "officeHoursEn": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "brandNameBn",
+        "brandNameEn",
+        "taglineBn",
+        "taglineEn",
+        "logoUrl",
+        "phone",
+        "whatsapp",
+        "officeLocationBn",
+        "officeLocationEn",
+        "officeHoursBn",
+        "officeHoursEn",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"]
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "role", "addedBy", "createdAt"]
+    },
+    "VisitRequest": {
+      "title": "VisitRequest",
+      "description": "Public buyer request for a convenient time to visit a published land listing.",
+      "type": "object",
+      "properties": {
+        "propertyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "visitorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^[0-9+\\-\\s()]{7,24}$"
+        },
+        "preferredDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "preferredTime": {
+          "type": "string",
+          "enum": ["morning", "afternoon", "evening"]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "contacted", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "propertyId",
+        "propertyTitle",
+        "visitorName",
+        "phone",
+        "preferredDate",
+        "preferredTime",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/Property" },
+      "description": "Direct owner land listings. Public can read only published listings; verified admins can manage all listings."
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Public brand and business contact settings (specifically doc 'public'). Managed exclusively by verified admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts keyed by UID. Never self-assignable."
+    },
+    "/visitRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/VisitRequest" },
+      "description": "Buyer visit-time requests. Anyone can create for an existing published property; only verified admins can read, update, or delete."
+    }
+  }
+}

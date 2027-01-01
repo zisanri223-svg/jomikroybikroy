@@ -1,0 +1,6 @@
+{
+  "name": "Kishoreganj Land Buy & Sell",
+  "description": "Direct owner-to-buyer land marketplace in Kishoreganj Sadar, Bangladesh — browse residential, agricultural, plot, and commercial land without brokers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

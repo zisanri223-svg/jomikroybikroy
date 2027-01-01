@@ -1,0 +1,265 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'zisanri223@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isBootstrappedAdmin() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeUrl(url, maxLen) {
+      return url is string && url.size() <= maxLen && (
+        url == '' ||
+        url.matches('^https://.*') ||
+        url.matches('^/src/assets/.*')
+      );
+    }
+
+    function isValidPhotos(photos) {
+      return photos is list
+        && photos.size() <= 12
+        && (photos.size() == 0 || (
+          photos[0] is string
+          && photos[0].size() <= 800
+          && (photos[0].matches('^https://.*') || photos[0].matches('^/src/assets/.*'))
+        ));
+    }
+
+    // --- Entity Validation Blueprints (no existing()/diff() inside) ---
+    function isValidProperty(data) {
+      return data.titleBn is string && data.titleBn.size() >= 2 && data.titleBn.size() <= 140
+        && data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 140
+        && data.category in ['residential', 'agricultural', 'plot', 'commercial']
+        && data.area is string && data.area.size() >= 2 && data.area.size() <= 80
+        && data.addressBn is string && data.addressBn.size() <= 240
+        && data.addressEn is string && data.addressEn.size() <= 240
+        && data.landSizeShotok is number && data.landSizeShotok > 0 && data.landSizeShotok <= 100000
+        && data.landSizeTextBn is string && data.landSizeTextBn.size() >= 1 && data.landSizeTextBn.size() <= 80
+        && data.landSizeTextEn is string && data.landSizeTextEn.size() >= 1 && data.landSizeTextEn.size() <= 80
+        && data.priceBdt is number && data.priceBdt >= 0 && data.priceBdt <= 100000000000
+        && data.isNegotiable is bool
+        && data.roadAccessBn is string && data.roadAccessBn.size() <= 200
+        && data.roadAccessEn is string && data.roadAccessEn.size() <= 200
+        && data.roadWidthFt is number && data.roadWidthFt >= 0 && data.roadWidthFt <= 300
+        && data.surroundingsBn is string && data.surroundingsBn.size() <= 600
+        && data.surroundingsEn is string && data.surroundingsEn.size() <= 600
+        && data.descriptionBn is string && data.descriptionBn.size() <= 2000
+        && data.descriptionEn is string && data.descriptionEn.size() <= 2000
+        && isValidPhotos(data.photos)
+        && isSafeUrl(data.videoUrl, 300)
+        && data.status in ['available', 'sold']
+        && data.published is bool
+        && data.popular is bool
+        && data.priority is number && data.priority >= 0 && data.priority <= 999
+        && data.isDemo is bool
+        && data.createdBy is string && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidPropertyKeys(data) {
+      let requiredKeys = [
+        'titleBn', 'titleEn', 'category', 'area', 'addressBn', 'addressEn',
+        'landSizeShotok', 'landSizeTextBn', 'landSizeTextEn',
+        'priceBdt', 'isNegotiable', 'roadAccessBn', 'roadAccessEn', 'roadWidthFt',
+        'surroundingsBn', 'surroundingsEn', 'descriptionBn', 'descriptionEn',
+        'photos', 'videoUrl', 'status', 'published', 'popular', 'priority',
+        'isDemo', 'createdBy', 'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys) && data.keys().hasOnly(requiredKeys);
+    }
+
+    function isValidSiteConfig(data) {
+      let requiredKeys = [
+        'brandNameBn', 'brandNameEn', 'taglineBn', 'taglineEn', 'logoUrl',
+        'phone', 'whatsapp', 'officeLocationBn', 'officeLocationEn',
+        'officeHoursBn', 'officeHoursEn', 'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys) && data.keys().hasOnly(requiredKeys)
+        && data.brandNameBn is string && data.brandNameBn.size() >= 1 && data.brandNameBn.size() <= 100
+        && data.brandNameEn is string && data.brandNameEn.size() >= 1 && data.brandNameEn.size() <= 100
+        && data.taglineBn is string && data.taglineBn.size() <= 180
+        && data.taglineEn is string && data.taglineEn.size() <= 180
+        && isSafeUrl(data.logoUrl, 600)
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 24
+        && data.whatsapp is string && data.whatsapp.size() >= 6 && data.whatsapp.size() <= 24
+        && data.officeLocationBn is string && data.officeLocationBn.size() <= 200
+        && data.officeLocationEn is string && data.officeLocationEn.size() <= 200
+        && data.officeHoursBn is string && data.officeHoursBn.size() <= 120
+        && data.officeHoursEn is string && data.officeHoursEn.size() <= 120
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      let requiredKeys = ['email', 'displayName', 'role', 'addedBy', 'createdAt'];
+      return data.keys().hasAll(requiredKeys) && data.keys().hasOnly(requiredKeys)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['owner', 'admin']
+        && data.addedBy is string && isValidId(data.addedBy)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVisitRequest(data) {
+      let requiredKeys = [
+        'propertyId', 'propertyTitle', 'visitorName', 'phone',
+        'preferredDate', 'preferredTime', 'message', 'status',
+        'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys) && data.keys().hasOnly(requiredKeys)
+        && data.propertyId is string && isValidId(data.propertyId)
+        && data.propertyTitle is string && data.propertyTitle.size() >= 1 && data.propertyTitle.size() <= 160
+        && data.visitorName is string && data.visitorName.size() >= 2 && data.visitorName.size() <= 100
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24
+        && data.phone.matches('^[0-9+\\-\\s()]{7,24}$')
+        && data.preferredDate is string && data.preferredDate.size() >= 8 && data.preferredDate.size() <= 20
+        && data.preferredTime in ['morning', 'afternoon', 'evening']
+        && data.message is string && data.message.size() <= 500
+        && data.status in ['pending', 'contacted', 'completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Properties: Public reads published only; verified admins manage everything.
+    match /properties/{propertyId} {
+      allow get: if isValidId(propertyId) && (resource == null || existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+
+      allow create: if isValidId(propertyId)
+        && isVerifiedUser()
+        && hasValidPropertyKeys(incoming())
+        && isValidProperty(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isValidProperty(incoming())
+        && isValidId(propertyId)
+        && isVerifiedUser()
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleBn', 'titleEn', 'category', 'area', 'addressBn', 'addressEn',
+          'landSizeShotok', 'landSizeTextBn', 'landSizeTextEn',
+          'priceBdt', 'isNegotiable', 'roadAccessBn', 'roadAccessEn', 'roadWidthFt',
+          'surroundingsBn', 'surroundingsEn', 'descriptionBn', 'descriptionEn',
+          'photos', 'videoUrl', 'status', 'published', 'popular', 'priority',
+          'isDemo', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isValidId(propertyId) && isAdmin();
+    }
+
+    // Site config: Public can read doc 'public'; only verified admins can write.
+    match /siteConfig/{configId} {
+      allow get: if configId == 'public';
+      allow list: if false;
+
+      allow create: if configId == 'public'
+        && isVerifiedUser()
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isValidSiteConfig(incoming())
+        && configId == 'public'
+        && isVerifiedUser()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandNameBn', 'brandNameEn', 'taglineBn', 'taglineEn', 'logoUrl',
+          'phone', 'whatsapp', 'officeLocationBn', 'officeLocationEn',
+          'officeHoursBn', 'officeHoursEn', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if false;
+    }
+
+    // Admins registry: Users can read their own entry; only bootstrapped owner manages registry.
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && (request.auth.uid == adminId || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isValidId(adminId)
+        && isBootstrappedAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if isValidAdminUser(incoming())
+        && isValidId(adminId)
+        && isBootstrappedAdmin()
+        && incoming().addedBy == existing().addedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role']);
+
+      allow delete: if isValidId(adminId) && isBootstrappedAdmin();
+    }
+
+    // Visit requests: Public can submit for an existing published property; only admins can read/update/delete.
+    match /visitRequests/{requestId} {
+      allow get: if isValidId(requestId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(requestId)
+        && isValidVisitRequest(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/properties/$(incoming().propertyId))
+        && get(/databases/$(database)/documents/properties/$(incoming().propertyId)).data.published == true;
+
+      allow update: if isValidVisitRequest(incoming())
+        && isValidId(requestId)
+        && isAdmin()
+        && incoming().propertyId == existing().propertyId
+        && incoming().propertyTitle == existing().propertyTitle
+        && incoming().visitorName == existing().visitorName
+        && incoming().phone == existing().phone
+        && incoming().preferredDate == existing().preferredDate
+        && incoming().preferredTime == existing().preferredTime
+        && incoming().message == existing().message
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+  }
+}

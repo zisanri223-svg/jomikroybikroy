@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Anek Bangla", ui-sans-serif, system-ui, sans-serif;
+  --font-bn: "Anek Bangla", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-brand-950: #0a2048;
+  --color-brand-900: #0b2d6b;
+  --color-brand-800: #0e41c7;
+  --color-brand-700: #1554ec;
+  --color-brand-600: #2563ff;
+  --color-brand-500: #4c82ff;
+  --color-brand-100: #e5eeff;
+  --color-brand-50: #f0f5ff;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  html[lang="bn"] {
+    font-family: var(--font-bn);
+    letter-spacing: 0.005em;
+  }
+
+  body {
+    background-color: #f8faff;
+    color: #0f172a;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-soft {
+  box-shadow: 0 4px 20px rgba(15, 46, 110, 0.05);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
